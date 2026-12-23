@@ -57,22 +57,18 @@ class Element:
     def index(self, index): 
         self.__index = index 
 
-    @property 
-    def input(self, *args, **kwargs): # FIXME НУЖНО ВЫДЕЛИТЬ СИЛУ F ДЛЯ РЕЦЕПТОРА!!!
+    @property  
+    def input(self, *args, **kwargs): 
         """ 
-        Обрабатывает input FIXME: Каким именно образом?
-        """
-        if isinstance(self.input_nodes, (Element)):
-            element =  self.input_nodes # Для класса Muscle: 
-            if element.output is None: 
-                self.__input = 0 
-            else: 
-                self.__input = element.output 
-        elif callable(self.input_nodes): 
-            input_func = self.input_nodes
-            self.__input = input_func
-        # FIXME: Должна ли здесь быть обработка? Опасное место.
-        return self.__input 
+        Очень сложный геттер для input'а, который должен срабатывать хрен знает когда. 
+        FIXME: Плохо то, что сейчас знач-е input'а обновляется только в процессе вызова геттера. 
+        (А должно, так-то, в сеттере...)
+        ((Или нет, если нужно каждый раз обновлять время в функциях input'а))
+        """ 
+        from src.neuron import Neuron # FIXME: убрать потом!
+        self.__input = self.__input_node_processing() 
+        assert type(self.__input) in (float, int)
+        return self.__input
     
     # @input.setter
     # def input(self, input):
@@ -183,18 +179,6 @@ class Element:
                 result.append(input_node.index)
         return result 
     
-    @property  
-    def input(self, *args, **kwargs): 
-        """ 
-        Очень сложный геттер для input'а, который должен срабатывать хрен знает когда. 
-        FIXME: Плохо то, что сейчас знач-е input'а обновляется только в процессе вызова геттера. 
-        (А должно, так-то, в сеттере...)
-        ((Или нет, если нужно каждый раз обновлять время в функциях input'а))
-        """ 
-        from src.neuron import Neuron # FIXME: убрать потом!
-        self.__input = self.__input_node_processing() 
-        assert type(self.__input) in (float, int)
-        return self.__input
 #-------------------- ниже — неактуальные версии --------------------
 
     ## Я хз, лучше ли писать функцию по обработке input до или после __init__'а, 
