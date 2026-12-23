@@ -48,7 +48,8 @@ class ODE_system(): # FIXME: Пока делаю его без наследов�
     def vars(self, vars): 
         """ 
         Сеттер для приватной переменной (свойства) __vars: 
-        - Раскидывает переданные ему значения vars по всем элементам сети
+        - Раскидывает переданные ему значения vars по всем элементам сети 
+        - Нужен, чтобы обновлять значения vars после каждой итерации интегрирования 
         """ 
         for element in self.elements_list: 
             if element.model == None: 
@@ -67,7 +68,7 @@ class ODE_system(): # FIXME: Пока делаю его без наследов�
                 if element.model == None: 
                     print("игнорируется эл-т без диффура...") 
                 else: 
-                    result.extend(element.model(t))
+                    result.extend(element.model(t)) 
             return result
         self.__right_part = right_part_inner 
         return self.__right_part

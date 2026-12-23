@@ -1,5 +1,5 @@
 import sys
-sys.path.append("/Users/dascha/Job/cpg-simple-model") # для запуска __main__ 
+sys.path.append("/Users/dascha/Job/cpg-simple-model") # для запуска __main__, чтобы найти src 
 from numpy import exp, array
 from src.element import Element # from src.element import Element # Но вообще с этим надо что-то делать
 from src.neuron import Neuron 

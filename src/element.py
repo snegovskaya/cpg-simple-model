@@ -81,6 +81,9 @@ class Element:
     
     @property
     def output(self): 
+        if self.__output is None:
+            self.__output = 0
+        assert type(self.__output) in (float, int) # FIXME
         return self.__output  # без сеттера. Ещё вопрос, нужно ли оно. 
     
     # @output.setter # FIXME: Зайчаток сеттера для output'а
@@ -153,18 +156,20 @@ class Element:
  
         
 
-    def input_proceeding(self, *args, **kwargs): 
+    def __input_node_processing(self, *args, **kwargs): 
         """ 
         Преобразование, делающее из информации о входных элементах итоговых входной сигнал
         """ 
         input_values = [] 
         for node in self.input_nodes: 
-            if node is int: 
-                pass 
+            if isinstance(node, Element): 
+                input_values.append(node.output) # FIXME: а если output — это ф-ция от пар-ра t? Т.е. node.output(*args, **kwargs)
             elif callable(node): 
-                input_values.append(node(*args, **kwargs)) 
-            elif isinstance(node, Element): 
-                input_values.append(node.output) 
+                input_values.append(node(*args, **kwargs))
+            elif node is None:
+                input_values.append(0) 
+            else:
+                input_values.append(node) 
             return sum(input_values)
 
     def get_input_indices(self): 
@@ -178,26 +183,17 @@ class Element:
                 result.append(input_node.index)
         return result 
     
-    # @property  
+    @property  
     def input(self, *args, **kwargs): 
         """ 
-        Очень сложный геттер для input'а, который должен срабатывать хрен знает когда
+        Очень сложный геттер для input'а, который должен срабатывать хрен знает когда. 
+        FIXME: Плохо то, что сейчас знач-е input'а обновляется только в процессе вызова геттера. 
+        (А должно, так-то, в сеттере...)
+        ((Или нет, если нужно каждый раз обновлять время в функциях input'а))
         """ 
         from src.neuron import Neuron # FIXME: убрать потом!
-        # Давай так: оно должно возвращать функцию, которую если вызвать от t, то она сработает
-        # Сейчас это полная копия input_proceeding
-        input_values = [] 
-        for node in self.input_nodes: 
-            if (isinstance(node, int)) or (isinstance(node, float)):
-                input_values.append(node)
-            elif callable(node): 
-                input_values.append(node(*args, **kwargs)) # FIXME
-            elif isinstance(node, Element): 
-                input_values.append(node.output) 
-        if isinstance(self, Neuron):
-            print("input_values: ", input_values)
-        self.__input = sum(input_values) 
-
+        self.__input = self.__input_node_processing() 
+        assert type(self.__input) in (float, int)
         return self.__input
 #-------------------- ниже — неактуальные версии --------------------
 
@@ -303,4 +299,5 @@ if __name__ == '__main__':
     net = Net(3)
     element_1 = Element(name = 'element_1')  
     element_2 = Element(name = 'element_2', input = (5)) 
-    element_3 = Element(name = 'element_2', input = [element_1, element_2])
+    element_3 = Element(name = 'element_2', input = [element_1, element_2]) 
+    print("input element_3 — число: ", element_3.input)
